@@ -15,10 +15,8 @@ It's a free installable web app (PWA) that runs on iPhone, iPad, Android and des
 - PDFs come from the device's own *Print → Save as PDF / Share*
 - Free documents carry a "Created free with TradeQuote" footer, so every PDF sent advertises the app
 
-## Turning on paid Pro (optional)
-1. Create a free account at lemonsqueezy.com (it takes a % per sale and handles EU VAT; there's no monthly fee).
-2. Create a subscription product (e.g. €6.99/month) and enable **license keys**.
-3. Set the checkout's redirect URL to `https://luismomarques.github.io/tradequote/#pro-activated`.
-4. In `index.html`, set `CONFIG.checkoutUrl` to the product's checkout link and commit.
-
-Users then see a 3-document free limit, buy through the link, and paste their license key in Settings.
+## Paid Pro (Stripe)
+- Product **TradeQuote Pro**, €6.99/month, sold through a Stripe Payment Link with Managed Payments (Stripe is merchant of record and handles VAT).
+- The Payment Link redirects to `https://luismomarques.github.io/tradequote/?paid={CHECKOUT_SESSION_ID}` after payment, and the app then unlocks Pro on that device.
+- `CONFIG.checkoutUrl` in `index.html` holds the link. **Before launch, replace the `test_` link with the live-mode link.**
+- Free plan: 3 documents, with a "Created free with TradeQuote" footer on PDFs.

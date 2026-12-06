@@ -203,9 +203,11 @@ textarea.f{min-height:76px;resize:vertical}
 {
 /* ===== CONFIG: fill these in to sell Pro (see README). Empty = app is 100% free. ===== */
 const CONFIG = {
-  checkoutUrl: '',            // e.g. https://yourstore.lemonsqueezy.com/buy/xxxxxxxx
-  priceText: '€6.99/month',   // shown on the upgrade button
-  licenseApi: 'https://api.lemonsqueezy.com/v1/licenses/activate',
+  // Stripe Payment Link. Its "after payment" redirect must be:
+  // https://luismomarques.github.io/tradequote/?paid={CHECKOUT_SESSION_ID}
+  checkoutUrl: 'https://buy.stripe.com/test_cNifZabZq8OGfkk7wsao800',
+  priceText: '€6.99/month',
+  supportEmail: '',           // shown to Pro users for billing questions / cancelling
   freeLimit: 3
 };
 
@@ -265,7 +267,7 @@ function route() {
   const h = location.hash.slice(1);
   if (h === 'settings') { renderSettings(); show('vSet'); }
   else if (h.startsWith('doc-') && docs.find(d => d.id === h.slice(4))) { openDoc(h.slice(4)); show('vEdit'); }
-  else { if (h === 'pro-activated') return activatePrompt(); renderHome(); show('vHome'); }
+  else { renderHome(); show('vHome'); }
 }
 $('back').onclick = () => go('#home');
 $('setBtn').onclick = () => go('#settings');
@@ -413,26 +415,12 @@ $('logoRm').onclick = () => { biz.logo = ''; saveBiz(); renderSettings(); };
 
 function renderPro() {
   const c = $('proCard');
-  if (isPro()) { c.innerHTML = `<b class="ok">Pro is active on this device.</b><p class="muted" style="margin-bottom:0">License: ${esc(pro.key.slice(0, 8))}…</p>`; return; }
+  if (isPro()) { c.innerHTML = `<b class="ok">Pro is active on this device. Thank you!</b><p class="muted" style="margin-bottom:0">Billing questions or cancelling: use the link in your Stripe receipt email${CONFIG.supportEmail ? ' or write to ' + esc(CONFIG.supportEmail) : ''}.</p>`; return; }
   if (!CONFIG.checkoutUrl) { c.innerHTML = '<b>Everything is free right now.</b><p class="muted" style="margin-bottom:0">Unlimited quotes and invoices.</p>'; return; }
   c.innerHTML = `<p style="margin-top:0"><b>Unlimited documents, no TradeQuote footer, one-tap invoicing.</b></p>
-    <a class="btn wide" href="${esc(CONFIG.checkoutUrl)}" target="_blank" rel="noopener">Get Pro · ${esc(CONFIG.priceText)}</a>
-    <div class="fld" style="margin:14px 0 8px"><label class="lbl" for="licIn">Already bought? Paste your license key</label><input class="f" id="licIn" autocapitalize="off" autocomplete="off"></div>
-    <button class="btn ghost wide" id="licBtn">Activate</button>`;
-  $('licBtn').onclick = () => activate($('licIn').value.trim());
+    <a class="btn wide" href="${esc(CONFIG.checkoutUrl)}" rel="noopener">Get Pro · ${esc(CONFIG.priceText)}</a>
+    <p class="muted" style="font-size:13px;margin-bottom:0">Secure payment by Stripe. Cancel any time. After paying you return here and Pro switches on automatically.</p>`;
 }
-function activatePrompt() { renderSettings(); show('vSet'); history.replaceState(null, '', '#settings'); toast('Thanks for buying Pro! Check your email for your license key and paste it below.'); }
-async function activate(key) {
-  if (!key) return toast('Paste the license key from your purchase email.');
-  try {
-    const body = new URLSearchParams({ license_key: key, instance_name: 'TradeQuote ' + (navigator.platform || 'device') });
-    const r = await fetch(CONFIG.licenseApi, { method: 'POST', headers: { Accept: 'application/json' }, body });
-    const j = await r.json();
-    if (j.activated || (j.license_key && j.license_key.status === 'active')) { pro = { key, at: Date.now() }; store.set('pro', pro); renderSettings(); renderHome(); toast('Pro activated. Thank you!'); }
-    else toast(j.error || 'That key could not be activated.');
-  } catch { toast('Could not reach the license server. Check your connection and try again.'); }
-}
-
 /* ---------- backup ---------- */
 $('expBtn').onclick = () => {
   const blob = new Blob([JSON.stringify({ v: 1, docs, biz, counters }, null, 1)], { type: 'application/json' });
@@ -456,6 +444,15 @@ const standalone = matchMedia('(display-mode: standalone)').matches || navigator
 if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !standalone) $('iosHint').classList.remove('hide');
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
+// Return from Stripe Checkout: ?paid=cs_...
+{
+  const q = new URLSearchParams(location.search), sid = q.get('paid');
+  if (sid && /^cs_(test_|live_)?[A-Za-z0-9]+$/.test(sid)) {
+    pro = { key: sid, at: Date.now() }; store.set('pro', pro);
+    history.replaceState(null, '', location.pathname + '#home');
+    setTimeout(() => toast('Welcome to TradeQuote Pro! Unlimited documents are now unlocked on this device.'), 50);
+  }
+}
 route();
 }
 </script>
