@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -49,10 +49,10 @@ textarea.f{min-height:76px;resize:vertical}
 </style>
 
 <header class="top">
-  <button class="tb hide" id="back" aria-label="Back">‹ Back</button>
+  <button class="tb hide" id="back" aria-label="Back" data-t="back">‹ Back</button>
   <h1>Trade<b>Quote</b></h1>
-  <button class="tb" id="installBtn" hidden>Install</button>
-  <button class="tb" id="setBtn">Settings</button>
+  <button class="tb" id="installBtn" hidden data-t="install">Install</button>
+  <button class="tb" id="setBtn" data-t="settings">Settings</button>
 </header>
 
 <main>
@@ -72,16 +72,16 @@ textarea.f{min-height:76px;resize:vertical}
 </style>
 <section id="vHome">
   <div class="card banner hide" id="setupBanner" role="button" tabindex="0">
-    <b>Set up your business (1 minute)</b>
-    <div class="muted">Add your name, logo and payment details so every quote looks professional.</div>
+    <b data-t="setupT">Set up your business (1 minute)</b>
+    <div class="muted" data-t="setupD">Add your name, logo and payment details so every quote looks professional.</div>
   </div>
   <div class="stats">
-    <div class="card stat"><span class="lbl">Outstanding</span><div class="v money" id="sOut"></div></div>
-    <div class="card stat"><span class="lbl">Paid</span><div class="v money ok" id="sPaid"></div></div>
+    <div class="card stat"><span class="lbl" data-t="out">Outstanding</span><div class="v money" id="sOut"></div></div>
+    <div class="card stat"><span class="lbl" data-t="paid">Paid</span><div class="v money ok" id="sPaid"></div></div>
   </div>
   <div class="row" style="margin-bottom:10px">
-    <button class="btn" id="newQ">+ New quote</button>
-    <button class="btn dark" id="newI">+ New invoice</button>
+    <button class="btn" id="newQ" data-t="newQ">+ New quote</button>
+    <button class="btn dark" id="newI" data-t="newI">+ New invoice</button>
   </div>
   <p class="muted" style="text-align:center;margin:6px 0" id="limitLine"></p>
   <div class="tabs" role="tablist">
@@ -89,7 +89,7 @@ textarea.f{min-height:76px;resize:vertical}
     <button class="tab" role="tab" data-k="invoice" aria-selected="false">Invoices</button>
   </div>
   <div id="list"></div>
-  <div class="card ios hide" id="iosHint"><b>Install on iPhone/iPad:</b> tap <b>Share</b> in Safari, then <b>Add to Home Screen</b>.</div>
+  <div class="card ios hide" id="iosHint" data-th="ios"><b>Install on iPhone/iPad:</b> tap <b>Share</b> in Safari, then <b>Add to Home Screen</b>.</div>
 </section>
 
 <!-- EDITOR -->
@@ -104,32 +104,32 @@ textarea.f{min-height:76px;resize:vertical}
 <section id="vEdit" class="hide">
   <div class="ed">
     <div>
-      <div class="sec">Client</div>
+      <div class="sec" data-t="client">Client</div>
       <div class="card">
-        <div class="fld"><label class="lbl" for="cName">Name</label><input class="f" id="cName" placeholder="Jane Smith" autocomplete="off"></div>
-        <div class="row"><div class="fld"><label class="lbl" for="cPhone">Phone</label><input class="f" id="cPhone" type="tel"></div>
-        <div class="fld"><label class="lbl" for="cEmail">Email</label><input class="f" id="cEmail" type="email" autocapitalize="off"></div></div>
-        <div class="fld" style="margin:0"><label class="lbl" for="cAddr">Job address</label><textarea class="f" id="cAddr"></textarea></div>
+        <div class="fld"><label class="lbl" for="cName" data-t="name">Name</label><input class="f" id="cName" placeholder="Jane Smith" data-tp="clientPh" autocomplete="off"></div>
+        <div class="row"><div class="fld"><label class="lbl" for="cPhone" data-t="phone">Phone</label><input class="f" id="cPhone" type="tel"></div>
+        <div class="fld"><label class="lbl" for="cEmail" data-t="email">Email</label><input class="f" id="cEmail" type="email" autocapitalize="off"></div></div>
+        <div class="fld" style="margin:0"><label class="lbl" for="cAddr" data-t="jobAddr">Job address</label><textarea class="f" id="cAddr"></textarea></div>
       </div>
-      <div class="sec">Work &amp; materials</div>
+      <div class="sec" data-t="work">Work &amp; materials</div>
       <div id="items"></div>
-      <button class="btn ghost wide" id="addItem">+ Add line</button>
-      <div class="sec">Totals</div>
+      <button class="btn ghost wide" id="addItem" data-t="addLine">+ Add line</button>
+      <div class="sec" data-t="totals">Totals</div>
       <div class="card">
-        <div class="row"><div class="fld"><label class="lbl" for="dDisc">Discount</label><input class="f" id="dDisc" inputmode="decimal" placeholder="0"></div>
-        <div class="fld"><label class="lbl" for="dTax">Tax %</label><input class="f" id="dTax" inputmode="decimal"></div></div>
+        <div class="row"><div class="fld"><label class="lbl" for="dDisc" data-t="disc">Discount</label><input class="f" id="dDisc" inputmode="decimal" placeholder="0"></div>
+        <div class="fld"><label class="lbl" for="dTax" data-t="taxPct">Tax %</label><input class="f" id="dTax" inputmode="decimal"></div></div>
         <div class="sum" id="sum"></div>
       </div>
       <div class="card">
         <div class="fld"><label class="lbl" for="dDays" id="dDaysL">Valid for (days)</label><input class="f" id="dDays" inputmode="numeric"></div>
-        <div class="fld" style="margin:0"><label class="lbl" for="dNotes">Notes for the client</label><textarea class="f" id="dNotes" placeholder="Warranty, terms, what's not included…"></textarea></div>
+        <div class="fld" style="margin:0"><label class="lbl" for="dNotes" data-t="notes">Notes for the client</label><textarea class="f" id="dNotes" placeholder="Warranty, terms, what's not included…" data-tp="notesPh"></textarea></div>
       </div>
-      <button class="btn wide" id="pdfBtn" style="margin-bottom:10px">Save / send as PDF</button>
+      <button class="btn wide" id="pdfBtn" data-t="pdf" style="margin-bottom:10px">Save / send as PDF</button>
       <button class="btn dark wide" id="flowBtn" style="margin-bottom:10px"></button>
-      <button class="btn ghost wide" id="delBtn">Delete</button>
-      <p class="muted" style="font-size:13px;text-align:center">Saved automatically. PDF: in the print screen choose <b>Save as PDF</b>, or share it straight to WhatsApp or email.</p>
+      <button class="btn ghost wide" id="delBtn" data-t="del">Delete</button>
+      <p class="muted" style="font-size:13px;text-align:center" data-th="savedHint">Saved automatically. PDF: in the print screen choose <b>Save as PDF</b>, or share it straight to WhatsApp or email.</p>
     </div>
-    <div class="paperwrap"><span class="lbl">Live preview</span><div class="paper" id="paper"></div></div>
+    <div class="paperwrap"><span class="lbl" data-t="preview">Live preview</span><div class="paper" id="paper"></div></div>
   </div>
 </section>
 
@@ -139,36 +139,37 @@ textarea.f{min-height:76px;resize:vertical}
 .logo img{max-width:100%;max-height:100%}
 </style>
 <section id="vSet" class="hide">
-  <div class="sec">Logo</div>
+  <div class="sec" data-t="logo">Logo</div>
   <div class="card" style="text-align:center">
     <label class="logo" id="logoBox" for="logoIn"><span class="muted">Tap to add logo</span></label>
     <input type="file" id="logoIn" accept="image/*" class="hide">
-    <button class="rm hide" id="logoRm">Remove logo</button>
+    <button class="rm hide" id="logoRm" data-t="logoRm">Remove logo</button>
   </div>
-  <div class="sec">Business details</div>
+  <div class="sec" data-t="bizDet">Business details</div>
   <div class="card">
-    <div class="fld"><label class="lbl" for="bName">Business name</label><input class="f" id="bName" placeholder="Smith Plumbing"></div>
-    <div class="row"><div class="fld"><label class="lbl" for="bPhone">Phone</label><input class="f" id="bPhone" type="tel"></div>
-    <div class="fld"><label class="lbl" for="bEmail">Email</label><input class="f" id="bEmail" type="email" autocapitalize="off"></div></div>
-    <div class="fld"><label class="lbl" for="bAddr">Address</label><textarea class="f" id="bAddr"></textarea></div>
-    <div class="fld" style="margin:0"><label class="lbl" for="bTaxId">Tax / VAT number (optional)</label><input class="f" id="bTaxId"></div>
+    <div class="fld"><label class="lbl" for="bName" data-t="bizName">Business name</label><input class="f" id="bName" placeholder="Smith Plumbing" data-tp="bizNamePh"></div>
+    <div class="row"><div class="fld"><label class="lbl" for="bPhone" data-t="phone">Phone</label><input class="f" id="bPhone" type="tel"></div>
+    <div class="fld"><label class="lbl" for="bEmail" data-t="email">Email</label><input class="f" id="bEmail" type="email" autocapitalize="off"></div></div>
+    <div class="fld"><label class="lbl" for="bAddr" data-t="addr">Address</label><textarea class="f" id="bAddr"></textarea></div>
+    <div class="fld" style="margin:0"><label class="lbl" for="bTaxId" data-t="taxId">Tax / VAT number (optional)</label><input class="f" id="bTaxId"></div>
   </div>
-  <div class="sec">Defaults</div>
+  <div class="sec" data-t="defaults">Defaults</div>
   <div class="card">
-    <div class="row"><div class="fld"><label class="lbl" for="bCur">Currency</label><select class="f" id="bCur"></select></div>
-    <div class="fld"><label class="lbl" for="bTax">Tax %</label><input class="f" id="bTax" inputmode="decimal"></div></div>
-    <div class="fld" style="margin:0"><label class="lbl" for="bPay">Payment details shown on invoices</label><textarea class="f" id="bPay" placeholder="Bank transfer: IBAN …   /   MB WAY: 9xx xxx xxx"></textarea></div>
+    <div class="row"><div class="fld"><label class="lbl" for="bCur" data-t="cur">Currency</label><select class="f" id="bCur"></select></div>
+    <div class="fld"><label class="lbl" for="bTax" data-t="taxPct">Tax %</label><input class="f" id="bTax" inputmode="decimal"></div></div>
+    <div class="fld"><label class="lbl" for="bLang" data-t="lang">Language</label><select class="f" id="bLang"><option value="pt">Português</option><option value="en">English</option></select></div>
+    <div class="fld" style="margin:0"><label class="lbl" for="bPay" data-t="payDet">Payment details shown on invoices</label><textarea class="f" id="bPay" placeholder="Bank transfer: IBAN …   /   MB WAY: 9xx xxx xxx" data-tp="payPh"></textarea></div>
   </div>
   <div class="sec">TradeQuote Pro</div>
   <div class="card" id="proCard"></div>
-  <div class="sec">Your data</div>
+  <div class="sec" data-t="data">Your data</div>
   <div class="card">
-    <p class="muted" style="margin-top:0">Everything is stored only on this device. Download a backup now and then.</p>
-    <div class="row"><button class="btn ghost" id="expBtn">Download backup</button>
-    <label class="btn ghost" for="impIn">Restore backup</label><input type="file" id="impIn" accept="application/json,.json" class="hide"></div>
+    <p class="muted" style="margin-top:0" data-t="dataInfo">Everything is stored only on this device. Download a backup now and then.</p>
+    <div class="row"><button class="btn ghost" id="expBtn" data-t="exp">Download backup</button>
+    <label class="btn ghost" for="impIn" data-t="imp">Restore backup</label><input type="file" id="impIn" accept="application/json,.json" class="hide"></div>
     <p class="muted" id="dataMsg" style="margin-bottom:0"></p>
   </div>
-  <p class="muted" style="text-align:center;font-size:13px"><a href="privacy.html" style="color:inherit">Privacy</a></p>
+  <p class="muted" style="text-align:center;font-size:13px"><a href="privacy.html" style="color:inherit" data-t="privacy">Privacy</a></p>
 </section>
 </main>
 
@@ -204,14 +205,77 @@ textarea.f{min-height:76px;resize:vertical}
 /* ===== CONFIG: fill these in to sell Pro (see README). Empty = app is 100% free. ===== */
 const CONFIG = {
   // Stripe Payment Link. Its "after payment" redirect must be:
-  // https://luismomarques.github.io/tradequote/?paid={CHECKOUT_SESSION_ID}
+  // <this site address>/?paid={CHECKOUT_SESSION_ID}
   checkoutUrl: 'https://buy.stripe.com/fZu6oA2o7cKPc736qNcZa01',
-  priceText: '€6.99/month + VAT',
   supportEmail: '',           // shown to Pro users for billing questions / cancelling
   freeLimit: 3
 };
 
 const $ = id => document.getElementById(id);
+/* ---------- languages ---------- */
+const I18N = {
+ en: { back:'‹ Back', install:'Install', settings:'Settings', setupT:'Set up your business (1 minute)', setupD:'Add your name, logo and payment details so every quote looks professional.',
+  out:'Outstanding', paid:'Paid', newQ:'+ New quote', newI:'+ New invoice', quotes:'Quotes', invoices:'Invoices',
+  ios:'<b>Install on iPhone/iPad:</b> tap <b>Share</b> in Safari, then <b>Add to Home Screen</b>.',
+  client:'Client', name:'Name', phone:'Phone', email:'Email', jobAddr:'Job address', work:'Work & materials', addLine:'+ Add line', totals:'Totals',
+  disc:'Discount', taxPct:'Tax %', notes:'Notes for the client', notesPh:"Warranty, terms, what's not included…", pdf:'Save / send as PDF', del:'Delete',
+  savedHint:'Saved automatically. PDF: in the print screen choose <b>Save as PDF</b>, or share it straight to WhatsApp or email.', preview:'Live preview',
+  logo:'Logo', logoAdd:'Tap to add logo', logoRm:'Remove logo', bizDet:'Business details', bizName:'Business name', bizNamePh:'Smith Plumbing', addr:'Address',
+  taxId:'Tax / VAT number (optional)', defaults:'Defaults', cur:'Currency', lang:'Language', payDet:'Payment details shown on invoices',
+  payPh:'Bank transfer: IBAN …   /   Card payment link …', data:'Your data', dataInfo:'Everything is stored only on this device. Download a backup now and then.',
+  exp:'Download backup', imp:'Restore backup', privacy:'Privacy', clientPh:'Jane Smith',
+  validDays:'Valid for (days)', dueDays:'Payment due in (days)', accept:'Client accepted → Create invoice', markPaid:'Mark as paid', markUnpaid:'Mark as unpaid',
+  item:'Item', qty:'Qty', unit:'Unit price', itemPh:'e.g. Replace kitchen tap, labour 2h', remove:'Remove', subtotal:'Subtotal', tax:'Tax', total:'Total',
+  noClient:'No client yet', empty:'No {w} yet.<br>Tap <b>{b}</b> to make your first one.', quotesL:'quotes', invoicesL:'invoices',
+  st_draft:'draft', st_sent:'sent', st_accepted:'accepted', st_paid:'paid',
+  left:'{n} free document{s} left · ', limitHit:'Free limit reached · ', goUnl:'Go unlimited',
+  limitT:"You've used your {n} free documents", limitD:'Go Pro for unlimited quotes and invoices, your own branding and one-tap invoicing.', notNow:'Not now', seePro:'See Pro',
+  needClient:"Add the client's name first.", noPrint:'Printing is not available in this browser.', quoteW:'Quote', invoiceW:'Invoice',
+  delT:'Delete {n}?', delD:'This cannot be undone.', cancel:'Cancel', ok:'OK',
+  qPre:'Q-', iPre:'INV-', QUOTE:'QUOTE', INVOICE:'INVOICE', dated:'', validUntil:'Valid until ', due:'Due ', refQ:'Ref. quote ', prepFor:'Prepared for', billTo:'Bill to',
+  thDesc:'Description', thQty:'Qty', thUnit:'Unit price', thAmt:'Amount', howPay:'How to pay', taxIdL:'Tax ID', invNote:'', wm:'Created free with TradeQuote',
+  proOn:'Pro is active on this device. Thank you!', proBill:'Billing questions or cancelling: use the link in your Stripe receipt email', orWrite:' or write to ',
+  freeAll:'Everything is free right now.', freeAllD:'Unlimited quotes and invoices.', proPitch:'Unlimited documents, no TradeQuote footer, one-tap invoicing.',
+  getPro:'Get Pro', price:'€6.99/month + VAT', proSafe:'Secure payment by Stripe. Cancel any time. After paying you return here and Pro switches on automatically.',
+  welcome:'Welcome to TradeQuote Pro! Unlimited documents are now unlocked on this device.', storeFull:'Storage is full or blocked. Download a backup.',
+  bkDone:'Backup downloaded.', bkAsk:'Replace the data on this device with the backup ({n} documents)?', restore:'Restore', bkOk:'Backup restored.', bkBad:'That file is not a TradeQuote backup.' },
+ pt: { back:'‹ Voltar', install:'Instalar', settings:'Definições', setupT:'Configure o seu negócio (1 minuto)', setupD:'Adicione o nome, logótipo e dados de pagamento para que cada orçamento tenha um ar profissional.',
+  out:'Por receber', paid:'Recebido', newQ:'+ Novo orçamento', newI:'+ Nova cobrança', quotes:'Orçamentos', invoices:'Cobranças',
+  ios:'<b>Instalar no iPhone/iPad:</b> no Safari toque em <b>Partilhar</b> e depois em <b>Adicionar ao ecrã principal</b>.',
+  client:'Cliente', name:'Nome', phone:'Telefone', email:'Email', jobAddr:'Morada da obra', work:'Trabalhos e materiais', addLine:'+ Adicionar linha', totals:'Totais',
+  disc:'Desconto', taxPct:'IVA %', notes:'Notas para o cliente', notesPh:'Garantia, condições, o que não está incluído…', pdf:'Guardar / enviar PDF', del:'Apagar',
+  savedHint:'Guardado automaticamente. PDF: no ecrã de impressão escolha <b>Guardar como PDF</b>, ou partilhe diretamente por WhatsApp ou email.', preview:'Pré-visualização',
+  logo:'Logótipo', logoAdd:'Toque para adicionar logótipo', logoRm:'Remover logótipo', bizDet:'Dados da empresa', bizName:'Nome da empresa', bizNamePh:'Canalizações Silva', addr:'Morada',
+  taxId:'NIF (opcional)', defaults:'Predefinições', cur:'Moeda', lang:'Idioma', payDet:'Dados de pagamento nas cobranças',
+  payPh:'Transferência: IBAN PT50 …   /   MB WAY: 9xx xxx xxx', data:'Os seus dados', dataInfo:'Tudo fica guardado apenas neste dispositivo. Faça uma cópia de segurança de vez em quando.',
+  exp:'Descarregar cópia de segurança', imp:'Restaurar cópia', privacy:'Privacidade', clientPh:'Maria Silva',
+  validDays:'Válido durante (dias)', dueDays:'Pagamento em (dias)', accept:'Cliente aceitou → Criar nota de cobrança', markPaid:'Marcar como pago', markUnpaid:'Marcar como não pago',
+  item:'Linha', qty:'Qtd.', unit:'Preço unitário', itemPh:'ex.: Substituir torneira da cozinha, mão de obra 2h', remove:'Remover', subtotal:'Subtotal', tax:'IVA', total:'Total',
+  noClient:'Sem cliente', empty:'Ainda sem {w}.<br>Toque em <b>{b}</b> para criar o primeiro.', quotesL:'orçamentos', invoicesL:'notas de cobrança',
+  st_draft:'rascunho', st_sent:'enviado', st_accepted:'aceite', st_paid:'pago',
+  left:'{n} documento{s} grátis restante{s} · ', limitHit:'Limite grátis atingido · ', goUnl:'Passar a ilimitado',
+  limitT:'Já usou os {n} documentos grátis', limitD:'Passe a Pro para orçamentos ilimitados, a sua própria marca e cobranças num toque.', notNow:'Agora não', seePro:'Ver Pro',
+  needClient:'Indique primeiro o nome do cliente.', noPrint:'A impressão não está disponível neste navegador.', quoteW:'Orçamento', invoiceW:'Nota de cobrança',
+  delT:'Apagar {n}?', delD:'Esta ação não pode ser desfeita.', cancel:'Cancelar', ok:'OK',
+  qPre:'ORC-', iPre:'NC-', QUOTE:'ORÇAMENTO', INVOICE:'NOTA DE COBRANÇA', validUntil:'Válido até ', due:'Pagamento até ', refQ:'Ref. orçamento ', prepFor:'Para', billTo:'Cliente',
+  thDesc:'Descrição', thQty:'Qtd.', thUnit:'Preço unit.', thAmt:'Valor', howPay:'Como pagar', taxIdL:'NIF', invNote:'Este documento não serve de fatura.', wm:'Criado grátis com TradeQuote',
+  proOn:'O Pro está ativo neste dispositivo. Obrigado!', proBill:'Dúvidas de pagamento ou cancelar: use a ligação no email de recibo da Stripe', orWrite:' ou escreva para ',
+  freeAll:'Tudo é gratuito neste momento.', freeAllD:'Orçamentos e cobranças ilimitados.', proPitch:'Documentos ilimitados, sem rodapé TradeQuote, cobranças num toque.',
+  getPro:'Obter Pro', price:'6,99 €/mês + IVA', proSafe:'Pagamento seguro pela Stripe. Cancele quando quiser. Depois de pagar volta aqui e o Pro fica ativo automaticamente.',
+  welcome:'Bem-vindo ao TradeQuote Pro! Os documentos ilimitados estão desbloqueados neste dispositivo.', storeFull:'Armazenamento cheio ou bloqueado. Descarregue uma cópia de segurança.',
+  bkDone:'Cópia de segurança descarregada.', bkAsk:'Substituir os dados deste dispositivo pela cópia ({n} documentos)?', restore:'Restaurar', bkOk:'Cópia restaurada.', bkBad:'Este ficheiro não é uma cópia do TradeQuote.' }
+};
+let LANG = (() => { try { const l = localStorage.getItem('tq.lang'); if (l) return JSON.parse(l); } catch {} return /^pt/i.test(navigator.language || '') ? 'pt' : 'en'; })();
+const T = k => t(k);
+const LOC = () => LANG === 'pt' ? 'pt-PT' : undefined;
+const t = (k, v) => { let s = (I18N[LANG] && I18N[LANG][k]) ?? I18N.en[k] ?? k; if (v) for (const x in v) s = s.split('{' + x + '}').join(v[x]); return s; };
+function applyLang() {
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t));
+  document.querySelectorAll('[data-th]').forEach(e => e.innerHTML = t(e.dataset.th));
+  document.querySelectorAll('[data-tp]').forEach(e => e.placeholder = t(e.dataset.tp));
+}
+
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nl = s => esc(s).replace(/\n/g, '<br>');
 const num = s => { const n = parseFloat(String(s ?? '').replace(/\s/g,'').replace(',', '.')); return isFinite(n) ? n : 0; };
@@ -221,7 +285,7 @@ const DAY = 864e5;
 /* ---------- storage ---------- */
 const store = {
   get(k, d) { try { const v = localStorage.getItem('tq.' + k); return v ? JSON.parse(v) : d; } catch { return d; } },
-  set(k, v) { try { localStorage.setItem('tq.' + k, JSON.stringify(v)); return true; } catch { toast('Storage is full or blocked. Download a backup.'); return false; } }
+  set(k, v) { try { localStorage.setItem('tq.' + k, JSON.stringify(v)); return true; } catch { toast(t('storeFull')); return false; } }
 };
 let docs = store.get('docs', []);
 let biz = Object.assign({ name:'', email:'', phone:'', address:'', taxId:'', currency: guessCurrency(), tax:'0', pay:'', logo:'' }, store.get('biz', {}));
@@ -233,13 +297,13 @@ const saveBiz = () => store.set('biz', biz);
 
 function guessCurrency() {
   const l = (navigator.language || 'en-US');
-  if (/-(US)$/i.test(l)) return 'USD'; if (/-(GB)$/i.test(l)) return 'GBP'; if (/-(BR)$/i.test(l)) return 'BRL';
+  if (/^pt-BR$/i.test(l)) return 'BRL'; if (/-(US)$/i.test(l)) return 'USD'; if (/-(GB)$/i.test(l)) return 'GBP'; if (/-(BR)$/i.test(l)) return 'BRL';
   if (/-(CA)$/i.test(l)) return 'CAD'; if (/-(AU)$/i.test(l)) return 'AUD'; if (/^en$/i.test(l)) return 'USD';
   return 'EUR';
 }
 const CURS = ['EUR','USD','GBP','BRL','CAD','AUD','CHF','PLN','SEK','NOK','DKK','ZAR','MXN','INR'];
-function money(n) { try { return new Intl.NumberFormat(undefined, { style:'currency', currency: biz.currency }).format(n); } catch { return biz.currency + ' ' + n.toFixed(2); } }
-function fdate(ts) { return new Date(ts).toLocaleDateString(undefined, { year:'numeric', month:'short', day:'numeric' }); }
+function money(n) { try { return new Intl.NumberFormat(LOC(), { style:'currency', currency: biz.currency }).format(n); } catch { return biz.currency + ' ' + n.toFixed(2); } }
+function fdate(ts) { return new Date(ts).toLocaleDateString(LOC(), { year:'numeric', month:'short', day:'numeric' }); }
 function totals(d) {
   const sub = d.items.reduce((s, i) => s + num(i.qty) * num(i.price), 0);
   const disc = Math.min(num(d.disc), sub), tax = (sub - disc) * num(d.tax) / 100;
@@ -253,7 +317,7 @@ function dialog(html, buttons) {
   buttons.forEach(b => { const e = document.createElement('button'); e.className = 'btn ' + (b.cls || ''); e.textContent = b.t; e.onclick = () => { $('modal').classList.add('hide'); b.fn && b.fn(); }; $('mBtns').append(e); });
   $('modal').classList.remove('hide');
 }
-function toast(msg) { dialog('<p style="margin:0">' + esc(msg) + '</p>', [{ t:'OK' }]); }
+function toast(msg) { dialog('<p style="margin:0">' + esc(msg) + '</p>', [{ t: t('ok') }]); }
 
 /* ---------- navigation ---------- */
 let cur = null, tab = 'quote';
@@ -281,14 +345,14 @@ function renderHome() {
   $('sPaid').textContent = money(inv.filter(d => d.status === 'paid').reduce((s, d) => s + totals(d).total, 0));
   const left = Math.max(0, CONFIG.freeLimit - docs.length);
   $('limitLine').innerHTML = isPro() || !CONFIG.checkoutUrl ? '' :
-    (left ? `${left} free document${left === 1 ? '' : 's'} left · ` : 'Free limit reached · ') + '<a href="#settings" style="color:var(--or);font-weight:700">Go unlimited</a>';
-  document.querySelectorAll('.tab').forEach(t => { t.setAttribute('aria-selected', t.dataset.k === tab); t.textContent = (t.dataset.k === 'quote' ? 'Quotes' : 'Invoices') + ' (' + docs.filter(d => d.kind === t.dataset.k).length + ')'; });
+    (left ? t('left', { n: left, s: left === 1 ? '' : 's' }) : t('limitHit')) + '<a href="#settings" style="color:var(--or);font-weight:700">' + t('goUnl') + '</a>';
+  document.querySelectorAll('.tab').forEach(t => { t.setAttribute('aria-selected', t.dataset.k === tab); t.textContent = T(t.dataset.k === 'quote' ? 'quotes' : 'invoices') + ' (' + docs.filter(d => d.kind === t.dataset.k).length + ')'; });
   const shown = docs.filter(d => d.kind === tab).sort((a, b) => b.created - a.created);
   const col = { draft:'var(--mut)', sent:'#2563EB', accepted:'var(--ok)', paid:'var(--ok)' };
   $('list').innerHTML = shown.length ? shown.map(d => `<div class="card doc" data-id="${esc(d.id)}" role="button" tabindex="0">
-      <b>${esc(d.client.name || 'No client yet')}</b><b class="money">${esc(money(totals(d).total))}</b>
-      <span class="muted">${esc(d.number)} · ${esc(fdate(d.created))}</span><span class="pill" style="color:${col[d.status]}">${esc(d.status)}</span></div>`).join('')
-    : `<div class="empty muted">No ${tab === 'quote' ? 'quotes' : 'invoices'} yet.<br>Tap <b>+ New ${tab}</b> to make your first one.</div>`;
+      <b>${esc(d.client.name || t('noClient'))}</b><b class="money">${esc(money(totals(d).total))}</b>
+      <span class="muted">${esc(d.number)} · ${esc(fdate(d.created))}</span><span class="pill" style="color:${col[d.status]}">${esc(t('st_' + d.status))}</span></div>`).join('')
+    : `<div class="empty muted">${t('empty', { w: t(tab === 'quote' ? 'quotesL' : 'invoicesL'), b: esc(t(tab === 'quote' ? 'newQ' : 'newI')) })}</div>`;
 }
 $('list').onclick = e => { const c = e.target.closest('.doc'); if (c) go('#doc-' + c.dataset.id); };
 $('list').onkeydown = e => { if (e.key === 'Enter') $('list').onclick(e); };
@@ -298,14 +362,14 @@ $('setupBanner').onkeydown = e => { if (e.key === 'Enter') go('#settings'); };
 
 function canCreate() {
   if (isPro() || !CONFIG.checkoutUrl || docs.length < CONFIG.freeLimit) return true;
-  dialog(`<h3 style="margin-top:0">You've used your ${CONFIG.freeLimit} free documents</h3><p>Go Pro for unlimited quotes and invoices, your own branding and one-tap invoicing.</p>`,
-    [{ t:'Not now', cls:'ghost' }, { t:'See Pro', fn: () => go('#settings') }]);
+  dialog(`<h3 style="margin-top:0">${esc(t('limitT', { n: CONFIG.freeLimit }))}</h3><p>${esc(t('limitD'))}</p>`,
+    [{ t: t('notNow'), cls:'ghost' }, { t: t('seePro'), fn: () => go('#settings') }]);
   return false;
 }
 function createDoc(kind, from) {
   counters[kind] = (counters[kind] || 0) + 1; store.set('counters', counters);
   const d = {
-    id: uid(), kind, number: (kind === 'quote' ? 'Q-' : 'INV-') + String(counters[kind]).padStart(4, '0'),
+    id: uid(), kind, number: t(kind === 'quote' ? 'qPre' : 'iPre') + String(counters[kind]).padStart(4, '0'),
     client: from ? { ...from.client } : { name:'', phone:'', email:'', address:'' },
     items: from ? from.items.map(i => ({ ...i, id: uid() })) : [{ id: uid(), desc:'', qty:'1', price:'' }],
     tax: from ? from.tax : biz.tax, disc: from ? from.disc : '', notes: from ? from.notes : '',
@@ -322,18 +386,18 @@ function openDoc(id) {
   cur = docs.find(d => d.id === id);
   bindings.forEach(([el, grp, key]) => $(el).value = grp ? cur[grp][key] : cur[key]);
   $('dDays').value = cur.days;
-  $('dDaysL').textContent = cur.kind === 'quote' ? 'Valid for (days)' : 'Payment due in (days)';
-  $('flowBtn').textContent = cur.kind === 'quote' ? 'Client accepted → Create invoice' : (cur.status === 'paid' ? 'Mark as unpaid' : 'Mark as paid');
+  $('dDaysL').textContent = t(cur.kind === 'quote' ? 'validDays' : 'dueDays');
+  $('flowBtn').textContent = cur.kind === 'quote' ? t('accept') : t(cur.status === 'paid' ? 'markUnpaid' : 'markPaid');
   renderItems(); refresh();
 }
 let saveT;
 function refresh() {
   clearTimeout(saveT); saveT = setTimeout(saveDocs, 250);
   const t = totals(cur);
-  $('sum').innerHTML = `<div><span class="muted">Subtotal</span><span class="money">${esc(money(t.sub))}</span></div>` +
-    (t.disc ? `<div><span class="muted">Discount</span><span class="money">-${esc(money(t.disc))}</span></div>` : '') +
-    (t.tax ? `<div><span class="muted">Tax</span><span class="money">${esc(money(t.tax))}</span></div>` : '') +
-    `<div class="g"><span>Total</span><span class="money">${esc(money(t.total))}</span></div>`;
+  $('sum').innerHTML = `<div><span class="muted">${T('subtotal')}</span><span class="money">${esc(money(t.sub))}</span></div>` +
+    (t.disc ? `<div><span class="muted">${T('disc')}</span><span class="money">-${esc(money(t.disc))}</span></div>` : '') +
+    (t.tax ? `<div><span class="muted">${T('tax')}</span><span class="money">${esc(money(t.tax))}</span></div>` : '') +
+    `<div class="g"><span>${T('total')}</span><span class="money">${esc(money(t.total))}</span></div>`;
   document.querySelectorAll('#items .item').forEach(c => { const it = cur.items.find(i => i.id === c.dataset.id); if (it) c.querySelector('.tot').textContent = money(num(it.qty) * num(it.price)); });
   $('paper').innerHTML = sheet(cur);
 }
@@ -342,31 +406,31 @@ $('dDays').addEventListener('input', e => { cur.days = parseInt(e.target.value, 
 
 function renderItems() {
   $('items').innerHTML = cur.items.map((i, n) => `<div class="card item" data-id="${esc(i.id)}">
-    <div class="fld"><label class="lbl" for="d_${esc(i.id)}">Item ${n + 1}</label><textarea class="f" id="d_${esc(i.id)}" data-f="desc" placeholder="e.g. Replace kitchen tap, labour 2h">${esc(i.desc)}</textarea></div>
-    <div class="row"><div class="fld"><label class="lbl" for="q_${esc(i.id)}">Qty</label><input class="f" id="q_${esc(i.id)}" data-f="qty" inputmode="decimal" value="${esc(i.qty)}"></div>
-    <div class="fld" style="flex-grow:2"><label class="lbl" for="p_${esc(i.id)}">Unit price (${esc(biz.currency)})</label><input class="f" id="p_${esc(i.id)}" data-f="price" inputmode="decimal" placeholder="0.00" value="${esc(i.price)}"></div></div>
-    <div style="display:flex;justify-content:space-between;align-items:center"><span class="tot money"></span>${cur.items.length > 1 ? '<button class="rm" data-rm="1">Remove</button>' : ''}</div></div>`).join('');
+    <div class="fld"><label class="lbl" for="d_${esc(i.id)}">${t('item')} ${n + 1}</label><textarea class="f" id="d_${esc(i.id)}" data-f="desc" placeholder="${esc(t('itemPh'))}">${esc(i.desc)}</textarea></div>
+    <div class="row"><div class="fld"><label class="lbl" for="q_${esc(i.id)}">${t('qty')}</label><input class="f" id="q_${esc(i.id)}" data-f="qty" inputmode="decimal" value="${esc(i.qty)}"></div>
+    <div class="fld" style="flex-grow:2"><label class="lbl" for="p_${esc(i.id)}">${t('unit')} (${esc(biz.currency)})</label><input class="f" id="p_${esc(i.id)}" data-f="price" inputmode="decimal" placeholder="0.00" value="${esc(i.price)}"></div></div>
+    <div style="display:flex;justify-content:space-between;align-items:center"><span class="tot money"></span>${cur.items.length > 1 ? '<button class="rm" data-rm="1">' + t('remove') + '</button>' : ''}</div></div>`).join('');
 }
 $('items').addEventListener('input', e => { const c = e.target.closest('.item'), f = e.target.dataset.f; if (!c || !f) return; cur.items.find(i => i.id === c.dataset.id)[f] = e.target.value; refresh(); });
 $('items').addEventListener('click', e => { if (!e.target.dataset.rm) return; const id = e.target.closest('.item').dataset.id; cur.items = cur.items.filter(i => i.id !== id); renderItems(); refresh(); });
 $('addItem').onclick = () => { cur.items.push({ id: uid(), desc:'', qty:'1', price:'' }); renderItems(); refresh(); $('d_' + cur.items.at(-1).id).focus(); };
 
 $('pdfBtn').onclick = () => {
-  if (!cur.client.name.trim()) { toast('Add the client\'s name first.'); $('cName').focus(); return; }
+  if (!cur.client.name.trim()) { toast(t('needClient')); $('cName').focus(); return; }
   saveDocs();
   $('print').innerHTML = sheet(cur);
-  const old = document.title; document.title = (cur.kind === 'quote' ? 'Quote ' : 'Invoice ') + cur.number + (cur.client.name ? ' - ' + cur.client.name : '');
+  const old = document.title; document.title = t(cur.kind === 'quote' ? 'quoteW' : 'invoiceW') + ' ' + cur.number + (cur.client.name ? ' - ' + cur.client.name : '');
   const done = () => { document.title = old; if (cur.status === 'draft') { cur.status = 'sent'; saveDocs(); } };
   addEventListener('afterprint', done, { once: true });
-  try { window.print(); } catch { toast('Printing is not available in this browser.'); }
+  try { window.print(); } catch { toast(t('noPrint')); }
 };
 $('flowBtn').onclick = () => {
   if (cur.kind === 'invoice') { cur.status = cur.status === 'paid' ? 'sent' : 'paid'; saveDocs(); openDoc(cur.id); return; }
   if (!canCreate()) return;
   cur.status = 'accepted'; const inv = createDoc('invoice', cur); go('#doc-' + inv.id);
 };
-$('delBtn').onclick = () => dialog(`<h3 style="margin-top:0">Delete ${esc(cur.number)}?</h3><p class="muted">This cannot be undone.</p>`,
-  [{ t:'Cancel', cls:'ghost' }, { t:'Delete', cls:'dark', fn: () => { docs = docs.filter(d => d.id !== cur.id); saveDocs(); go('#home'); } }]);
+$('delBtn').onclick = () => dialog(`<h3 style="margin-top:0">${esc(t('delT', { n: cur.number }))}</h3><p class="muted">${esc(t('delD'))}</p>`,
+  [{ t: t('cancel'), cls:'ghost' }, { t: t('del'), cls:'dark', fn: () => { docs = docs.filter(d => d.id !== cur.id); saveDocs(); go('#home'); } }]);
 
 function sheet(d) {
   const t = totals(d), due = d.created + d.days * DAY;
@@ -376,19 +440,20 @@ function sheet(d) {
       ${biz.logo ? `<img class="lg" src="${esc(biz.logo)}" alt="">` : ''}
       <div style="font-size:1.35em;font-weight:700">${esc(biz.name || 'Your Business')}</div>
       <div class="m">${nl(biz.address)}</div><div class="m">${esc([biz.phone, biz.email].filter(Boolean).join(' · '))}</div>
-      ${biz.taxId ? `<div class="m">Tax ID: ${esc(biz.taxId)}</div>` : ''}</div>
-    <div><h2>${d.kind === 'quote' ? 'QUOTE' : 'INVOICE'}</h2><div class="mt"><b>${esc(d.number)}</b><br>${esc(fdate(d.created))}<br>
-      ${d.kind === 'quote' ? 'Valid until ' : 'Due '}${esc(fdate(due))}${d.ref ? '<br>Ref. quote ' + esc(d.ref) : ''}</div></div></div>
-    <div style="margin-top:22px"><div class="k">${d.kind === 'quote' ? 'Prepared for' : 'Bill to'}</div><b>${esc(d.client.name)}</b>
+      ${biz.taxId ? `<div class="m">${T('taxIdL')}: ${esc(biz.taxId)}</div>` : ''}</div>
+    <div><h2>${T(d.kind === 'quote' ? 'QUOTE' : 'INVOICE')}</h2><div class="mt"><b>${esc(d.number)}</b><br>${esc(fdate(d.created))}<br>
+      ${T(d.kind === 'quote' ? 'validUntil' : 'due')}${esc(fdate(due))}${d.ref ? '<br>' + T('refQ') + esc(d.ref) : ''}</div></div></div>
+    <div style="margin-top:22px"><div class="k">${T(d.kind === 'quote' ? 'prepFor' : 'billTo')}</div><b>${esc(d.client.name)}</b>
       <div class="m">${nl(d.client.address)}</div><div class="m">${esc([d.client.phone, d.client.email].filter(Boolean).join(' · '))}</div></div>
-    <table><thead><tr><th>Description</th><th class="r">Qty</th><th class="r">Unit price</th><th class="r">Amount</th></tr></thead><tbody>${rows}</tbody></table>
-    <div class="tt"><div><span>Subtotal</span><span>${esc(money(t.sub))}</span></div>
-      ${t.disc ? `<div><span>Discount</span><span>-${esc(money(t.disc))}</span></div>` : ''}
-      ${t.tax ? `<div><span>Tax (${esc(d.tax)}%)</span><span>${esc(money(t.tax))}</span></div>` : ''}
-      <div class="gr"><span>Total</span><span>${esc(money(t.total))}</span></div></div>
-    ${d.notes ? `<div class="nt"><div class="k">Notes</div>${nl(d.notes)}</div>` : ''}
-    ${d.kind === 'invoice' && biz.pay ? `<div class="nt"><div class="k">How to pay</div>${nl(biz.pay)}</div>` : ''}
-    ${isPro() ? '' : `<div class="wm">Created free with TradeQuote · ${esc(location.host || 'tradequote')}</div>`}</div>`;
+    <table><thead><tr><th>${T('thDesc')}</th><th class="r">${T('thQty')}</th><th class="r">${T('thUnit')}</th><th class="r">${T('thAmt')}</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="tt"><div><span>${T('subtotal')}</span><span>${esc(money(t.sub))}</span></div>
+      ${t.disc ? `<div><span>${T('disc')}</span><span>-${esc(money(t.disc))}</span></div>` : ''}
+      ${t.tax ? `<div><span>${T('tax')} (${esc(d.tax)}%)</span><span>${esc(money(t.tax))}</span></div>` : ''}
+      <div class="gr"><span>${T('total')}</span><span>${esc(money(t.total))}</span></div></div>
+    ${d.notes ? `<div class="nt"><div class="k">${esc(T('notes'))}</div>${nl(d.notes)}</div>` : ''}
+    ${d.kind === 'invoice' && biz.pay ? `<div class="nt"><div class="k">${T('howPay')}</div>${nl(biz.pay)}</div>` : ''}
+    ${d.kind === 'invoice' && T('invNote') ? `<div class="nt m">${T('invNote')}</div>` : ''}
+    ${isPro() ? '' : `<div class="wm">${T('wm')}</div>`}</div>`;
 }
 
 /* ---------- settings ---------- */
@@ -396,12 +461,14 @@ const bmap = [['bName','name'],['bPhone','phone'],['bEmail','email'],['bAddr','a
 $('bCur').innerHTML = CURS.map(c => `<option>${c}</option>`).join('');
 function renderSettings() {
   bmap.forEach(([el, k]) => $(el).value = biz[k]);
-  $('logoBox').innerHTML = biz.logo ? `<img src="${esc(biz.logo)}" alt="Logo">` : '<span class="muted">Tap to add logo</span>';
+  $('logoBox').innerHTML = biz.logo ? `<img src="${esc(biz.logo)}" alt="Logo">` : '<span class="muted">' + t('logoAdd') + '</span>';
   $('logoRm').classList.toggle('hide', !biz.logo);
+  $('bLang').value = LANG;
   renderPro();
 }
 bmap.forEach(([el, k]) => $(el).addEventListener('input', e => { biz[k] = el === 'bCur' ? e.target.value : e.target.value; saveBiz(); }));
 $('bCur').addEventListener('change', e => { biz.currency = e.target.value; saveBiz(); });
+$('bLang').addEventListener('change', e => { LANG = e.target.value; store.set('lang', LANG); applyLang(); renderSettings(); });
 $('logoIn').onchange = e => {
   const f = e.target.files[0]; if (!f) return;
   const img = new Image(), r = new FileReader();
@@ -415,24 +482,24 @@ $('logoRm').onclick = () => { biz.logo = ''; saveBiz(); renderSettings(); };
 
 function renderPro() {
   const c = $('proCard');
-  if (isPro()) { c.innerHTML = `<b class="ok">Pro is active on this device. Thank you!</b><p class="muted" style="margin-bottom:0">Billing questions or cancelling: use the link in your Stripe receipt email${CONFIG.supportEmail ? ' or write to ' + esc(CONFIG.supportEmail) : ''}.</p>`; return; }
-  if (!CONFIG.checkoutUrl) { c.innerHTML = '<b>Everything is free right now.</b><p class="muted" style="margin-bottom:0">Unlimited quotes and invoices.</p>'; return; }
-  c.innerHTML = `<p style="margin-top:0"><b>Unlimited documents, no TradeQuote footer, one-tap invoicing.</b></p>
-    <a class="btn wide" href="${esc(CONFIG.checkoutUrl)}" rel="noopener">Get Pro · ${esc(CONFIG.priceText)}</a>
-    <p class="muted" style="font-size:13px;margin-bottom:0">Secure payment by Stripe. Cancel any time. After paying you return here and Pro switches on automatically.</p>`;
+  if (isPro()) { c.innerHTML = `<b class="ok">${esc(t('proOn'))}</b><p class="muted" style="margin-bottom:0">${esc(t('proBill'))}${CONFIG.supportEmail ? esc(t('orWrite') + CONFIG.supportEmail) : ''}.</p>`; return; }
+  if (!CONFIG.checkoutUrl) { c.innerHTML = `<b>${esc(t('freeAll'))}</b><p class="muted" style="margin-bottom:0">${esc(t('freeAllD'))}</p>`; return; }
+  c.innerHTML = `<p style="margin-top:0"><b>${esc(t('proPitch'))}</b></p>
+    <a class="btn wide" href="${esc(CONFIG.checkoutUrl)}" rel="noopener">${esc(t('getPro'))} · ${esc(t('price'))}</a>
+    <p class="muted" style="font-size:13px;margin-bottom:0">${esc(t('proSafe'))}</p>`;
 }
 /* ---------- backup ---------- */
 $('expBtn').onclick = () => {
   const blob = new Blob([JSON.stringify({ v: 1, docs, biz, counters }, null, 1)], { type: 'application/json' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'tradequote-backup-' + new Date().toLocaleDateString('sv') + '.json'; a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 5000); $('dataMsg').textContent = 'Backup downloaded.';
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000); $('dataMsg').textContent = t('bkDone');
 };
 $('impIn').onchange = e => {
   const f = e.target.files[0]; if (!f) return;
   f.text().then(t => { const j = JSON.parse(t); if (!Array.isArray(j.docs)) throw 0;
-    dialog(`<p style="margin-top:0">Replace the data on this device with the backup (${j.docs.length} documents)?</p>`, [{ t:'Cancel', cls:'ghost' }, { t:'Restore', fn: () => {
-      docs = j.docs; biz = Object.assign(biz, j.biz || {}); counters = j.counters || counters; saveDocs(); saveBiz(); store.set('counters', counters); renderSettings(); $('dataMsg').textContent = 'Backup restored.'; } }]);
-  }).catch(() => toast('That file is not a TradeQuote backup.'));
+    dialog(`<p style="margin-top:0">${esc(t('bkAsk', { n: j.docs.length }))}</p>`, [{ t: t('cancel'), cls:'ghost' }, { t: t('restore'), fn: () => {
+      docs = j.docs; biz = Object.assign(biz, j.biz || {}); counters = j.counters || counters; saveDocs(); saveBiz(); store.set('counters', counters); renderSettings(); $('dataMsg').textContent = t('bkOk'); } }]);
+  }).catch(() => toast(t('bkBad')));
   e.target.value = '';
 };
 
@@ -444,13 +511,14 @@ const standalone = matchMedia('(display-mode: standalone)').matches || navigator
 if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !standalone) $('iosHint').classList.remove('hide');
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
+applyLang();
 // Return from Stripe Checkout: ?paid=cs_...
 {
   const q = new URLSearchParams(location.search), sid = q.get('paid');
   if (sid && /^cs_(test_|live_)?[A-Za-z0-9]+$/.test(sid)) {
     pro = { key: sid, at: Date.now() }; store.set('pro', pro);
     history.replaceState(null, '', location.pathname + '#home');
-    setTimeout(() => toast('Welcome to TradeQuote Pro! Unlimited documents are now unlocked on this device.'), 50);
+    setTimeout(() => toast(t('welcome')), 50);
   }
 }
 route();
