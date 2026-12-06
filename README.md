@@ -18,5 +18,5 @@ It's a free installable web app (PWA) that runs on iPhone, iPad, Android and des
 ## Paid Pro (Stripe)
 - Product **TradeQuote Pro**, €6.99/month, sold through a Stripe Payment Link with Managed Payments (Stripe is merchant of record and handles VAT).
 - The Payment Link redirects to `https://luismomarques.github.io/tradequote/?paid={CHECKOUT_SESSION_ID}` after payment, and the app then unlocks Pro on that device.
-- `CONFIG.checkoutUrl` in `index.html` holds the link. **Before launch, replace the `test_` link with the live-mode link.**
+- `CONFIG.checkoutUrl` in `index.html` holds the link. Live link: https://buy.stripe.com/fZu6oA2o7cKPc736qNcZa01 (test-mode link: https://buy.stripe.com/test_cNifZabZq8OGfkk7wsao800).
 - Free plan: 3 documents, with a "Created free with TradeQuote" footer on PDFs.
