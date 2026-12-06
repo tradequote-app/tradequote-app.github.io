@@ -1,9 +1,9 @@
 # TradeQuote
 
 Quotes and invoices for tradespeople, from the phone in under a minute.
-It's a free installable web app (PWA) that runs on iPhone, iPad, Android and desktop, with no app store.
+It's a free installable web app (PWA) that runs on iPhone, iPad, Android and desktop, with no app store. Available in Portuguese (pt-PT) and English, picked automatically from the phone language.
 
-**Live:** https://luismomarques.github.io/tradequote/
+**Live:** https://tradequote-app.github.io/
 
 ## How customers install it
 - **iPhone/iPad:** open the link in Safari → Share → *Add to Home Screen*
@@ -17,6 +17,6 @@ It's a free installable web app (PWA) that runs on iPhone, iPad, Android and des
 
 ## Paid Pro (Stripe)
 - Product **TradeQuote Pro**, €6.99/month, sold through a Stripe Payment Link with Managed Payments (Stripe is merchant of record and handles VAT).
-- The Payment Link redirects to `https://luismomarques.github.io/tradequote/?paid={CHECKOUT_SESSION_ID}` after payment, and the app then unlocks Pro on that device.
+- The Payment Link redirects to `https://tradequote-app.github.io/?paid={CHECKOUT_SESSION_ID}` after payment, and the app then unlocks Pro on that device.
 - `CONFIG.checkoutUrl` in `index.html` holds the link. Live link: https://buy.stripe.com/fZu6oA2o7cKPc736qNcZa01 (test-mode link: https://buy.stripe.com/test_cNifZabZq8OGfkk7wsao800).
 - Free plan: 3 documents, with a "Created free with TradeQuote" footer on PDFs.
