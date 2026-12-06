@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TradeQuote: Quotes &amp; Invoices</title>
+<meta name="description" content="Professional quotes and invoices for tradespeople, from your phone in under a minute. Free.">
+<meta name="theme-color" content="#0F172A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TradeQuote">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+/* VOICE: a tradesperson's tool: plain, fast, confident.
+   IDEA: the carbon-copy quote pad in a van's door pocket.
+   PICTURE: the live document itself, the totals block in large type.
+   COLOUR and TYPE: navy cab #0F172A, hi-vis orange #F97316, white paper; system sans.
+   LAYOUT: one column on phones, editor + live paper side by side above 900px. */
+:root{color-scheme:light dark;--bg:light-dark(#F1F5F9,#0B1120);--card:light-dark(#fff,#141C2F);--ink:light-dark(#0F172A,#E2E8F0);--mut:light-dark(#64748B,#94A3B8);--line:light-dark(#E2E8F0,#24304A);--or:#F97316;--navy:#0F172A;--ok:#16A34A;--bad:#DC2626}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,textarea,select{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));display:flex;align-items:center;gap:10px}
+.top h1{font-size:19px;margin:0;flex:1;letter-spacing:.2px}.top h1 b{color:var(--or)}
+.tb{background:none;border:0;color:#fff;font-weight:700;min-height:44px;padding:0 8px;cursor:pointer}
+.tb:focus-visible,.btn:focus-visible,.f:focus-visible,.tab:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+main{max-width:1240px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left)) calc(40px + env(safe-area-inset-bottom))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border-radius:12px;border:0;font-weight:700;cursor:pointer;background:var(--or);color:#fff;text-decoration:none}
+.btn.dark{background:var(--navy)}.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}.btn.wide{width:100%}
+.btn:active{transform:scale(.98)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 140px}
+.lbl{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-bottom:4px}
+.f{width:100%;font-size:16px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:light-dark(#fff,#0B1120)}
+textarea.f{min-height:76px;resize:vertical}
+.fld{margin-bottom:12px}
+.sec{font-size:13px;font-weight:700;color:var(--mut);margin:18px 0 8px}
+.muted{color:var(--mut)}.ok{color:var(--ok)}.money{white-space:nowrap;font-variant-numeric:tabular-nums}
+.hide{display:none!important}
+</style>
+
+<header class="top">
+  <button class="tb hide" id="back" aria-label="Back">‹ Back</button>
+  <h1>Trade<b>Quote</b></h1>
+  <button class="tb" id="installBtn" hidden>Install</button>
+  <button class="tb" id="setBtn">Settings</button>
+</header>
+
+<main>
+<!-- HOME -->
+<style>
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.stat .v{font-size:clamp(22px,6vw,30px);font-weight:800;line-height:1.1}
+.tabs{display:flex;border-bottom:1px solid var(--line);margin:8px 0 10px}
+.tab{flex:1;background:none;border:0;border-bottom:3px solid transparent;min-height:46px;font-weight:700;color:var(--mut);cursor:pointer}
+.tab[aria-selected=true]{color:var(--ink);border-color:var(--or)}
+.doc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;cursor:pointer}
+.doc b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill{font-size:13px;font-weight:700;text-transform:capitalize}
+.banner{border-color:var(--or);background:light-dark(#FFF7ED,#2A1A0C);cursor:pointer}
+.empty{text-align:center;padding:36px 12px}
+.ios{font-size:14px}
+</style>
+<section id="vHome">
+  <div class="card banner hide" id="setupBanner" role="button" tabindex="0">
+    <b>Set up your business (1 minute)</b>
+    <div class="muted">Add your name, logo and payment details so every quote looks professional.</div>
+  </div>
+  <div class="stats">
+    <div class="card stat"><span class="lbl">Outstanding</span><div class="v money" id="sOut"></div></div>
+    <div class="card stat"><span class="lbl">Paid</span><div class="v money ok" id="sPaid"></div></div>
+  </div>
+  <div class="row" style="margin-bottom:10px">
+    <button class="btn" id="newQ">+ New quote</button>
+    <button class="btn dark" id="newI">+ New invoice</button>
+  </div>
+  <p class="muted" style="text-align:center;margin:6px 0" id="limitLine"></p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-k="quote" aria-selected="true">Quotes</button>
+    <button class="tab" role="tab" data-k="invoice" aria-selected="false">Invoices</button>
+  </div>
+  <div id="list"></div>
+  <div class="card ios hide" id="iosHint"><b>Install on iPhone/iPad:</b> tap <b>Share</b> in Safari, then <b>Add to Home Screen</b>.</div>
+</section>
+
+<!-- EDITOR -->
+<style>
+.ed{display:grid;gap:20px}
+@media(min-width:900px){.ed{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.paperwrap{position:sticky;top:84px}}
+.item .tot{font-weight:800}.rm{background:none;border:0;color:var(--bad);font-weight:600;min-height:44px;cursor:pointer}
+.sum div{display:flex;justify-content:space-between;padding:3px 0}.sum .g{font-size:22px;font-weight:800;border-top:2px solid var(--ink);margin-top:6px;padding-top:8px}
+.paperwrap .lbl{text-align:center}
+.paper{background:#fff;color:#0F172A;border-radius:6px;box-shadow:0 1px 2px rgba(0,0,0,.08),0 12px 32px rgba(15,23,42,.18);padding:22px;font-size:11px;aspect-ratio:1/1.414;overflow:hidden}
+</style>
+<section id="vEdit" class="hide">
+  <div class="ed">
+    <div>
+      <div class="sec">Client</div>
+      <div class="card">
+        <div class="fld"><label class="lbl" for="cName">Name</label><input class="f" id="cName" placeholder="Jane Smith" autocomplete="off"></div>
+        <div class="row"><div class="fld"><label class="lbl" for="cPhone">Phone</label><input class="f" id="cPhone" type="tel"></div>
+        <div class="fld"><label class="lbl" for="cEmail">Email</label><input class="f" id="cEmail" type="email" autocapitalize="off"></div></div>
+        <div class="fld" style="margin:0"><label class="lbl" for="cAddr">Job address</label><textarea class="f" id="cAddr"></textarea></div>
+      </div>
+      <div class="sec">Work &amp; materials</div>
+      <div id="items"></div>
+      <button class="btn ghost wide" id="addItem">+ Add line</button>
+      <div class="sec">Totals</div>
+      <div class="card">
+        <div class="row"><div class="fld"><label class="lbl" for="dDisc">Discount</label><input class="f" id="dDisc" inputmode="decimal" placeholder="0"></div>
+        <div class="fld"><label class="lbl" for="dTax">Tax %</label><input class="f" id="dTax" inputmode="decimal"></div></div>
+        <div class="sum" id="sum"></div>
+      </div>
+      <div class="card">
+        <div class="fld"><label class="lbl" for="dDays" id="dDaysL">Valid for (days)</label><input class="f" id="dDays" inputmode="numeric"></div>
+        <div class="fld" style="margin:0"><label class="lbl" for="dNotes">Notes for the client</label><textarea class="f" id="dNotes" placeholder="Warranty, terms, what's not included…"></textarea></div>
+      </div>
+      <button class="btn wide" id="pdfBtn" style="margin-bottom:10px">Save / send as PDF</button>
+      <button class="btn dark wide" id="flowBtn" style="margin-bottom:10px"></button>
+      <button class="btn ghost wide" id="delBtn">Delete</button>
+      <p class="muted" style="font-size:13px;text-align:center">Saved automatically. PDF: in the print screen choose <b>Save as PDF</b>, or share it straight to WhatsApp or email.</p>
+    </div>
+    <div class="paperwrap"><span class="lbl">Live preview</span><div class="paper" id="paper"></div></div>
+  </div>
+</section>
+
+<!-- SETTINGS -->
+<style>
+.logo{width:150px;height:84px;border:1px dashed var(--mut);border-radius:10px;display:grid;place-items:center;margin:0 auto 8px;overflow:hidden;cursor:pointer;background:#fff}
+.logo img{max-width:100%;max-height:100%}
+</style>
+<section id="vSet" class="hide">
+  <div class="sec">Logo</div>
+  <div class="card" style="text-align:center">
+    <label class="logo" id="logoBox" for="logoIn"><span class="muted">Tap to add logo</span></label>
+    <input type="file" id="logoIn" accept="image/*" class="hide">
+    <button class="rm hide" id="logoRm">Remove logo</button>
+  </div>
+  <div class="sec">Business details</div>
+  <div class="card">
+    <div class="fld"><label class="lbl" for="bName">Business name</label><input class="f" id="bName" placeholder="Smith Plumbing"></div>
+    <div class="row"><div class="fld"><label class="lbl" for="bPhone">Phone</label><input class="f" id="bPhone" type="tel"></div>
+    <div class="fld"><label class="lbl" for="bEmail">Email</label><input class="f" id="bEmail" type="email" autocapitalize="off"></div></div>
+    <div class="fld"><label class="lbl" for="bAddr">Address</label><textarea class="f" id="bAddr"></textarea></div>
+    <div class="fld" style="margin:0"><label class="lbl" for="bTaxId">Tax / VAT number (optional)</label><input class="f" id="bTaxId"></div>
+  </div>
+  <div class="sec">Defaults</div>
+  <div class="card">
+    <div class="row"><div class="fld"><label class="lbl" for="bCur">Currency</label><select class="f" id="bCur"></select></div>
+    <div class="fld"><label class="lbl" for="bTax">Tax %</label><input class="f" id="bTax" inputmode="decimal"></div></div>
+    <div class="fld" style="margin:0"><label class="lbl" for="bPay">Payment details shown on invoices</label><textarea class="f" id="bPay" placeholder="Bank transfer: IBAN …   /   MB WAY: 9xx xxx xxx"></textarea></div>
+  </div>
+  <div class="sec">TradeQuote Pro</div>
+  <div class="card" id="proCard"></div>
+  <div class="sec">Your data</div>
+  <div class="card">
+    <p class="muted" style="margin-top:0">Everything is stored only on this device. Download a backup now and then.</p>
+    <div class="row"><button class="btn ghost" id="expBtn">Download backup</button>
+    <label class="btn ghost" for="impIn">Restore backup</label><input type="file" id="impIn" accept="application/json,.json" class="hide"></div>
+    <p class="muted" id="dataMsg" style="margin-bottom:0"></p>
+  </div>
+  <p class="muted" style="text-align:center;font-size:13px"><a href="privacy.html" style="color:inherit">Privacy</a></p>
+</section>
+</main>
+
+<!-- printable document (only shown when printing) -->
+<style>
+#print{display:none}
+.sheet{font:12px/1.45 system-ui,-apple-system,Helvetica,Arial,sans-serif;color:#0F172A}
+.sheet .hd{display:flex;justify-content:space-between;gap:16px}
+.sheet .lg{max-height:64px;max-width:190px;margin-bottom:6px}
+.sheet h2{font-size:26px;letter-spacing:2px;margin:0;color:#F97316;text-align:right}
+.sheet .mt{text-align:right;line-height:1.6}.sheet .m{color:#64748B}
+.sheet .k{font-size:9.5px;text-transform:uppercase;letter-spacing:1px;color:#64748B;margin-bottom:3px}
+.sheet table{width:100%;border-collapse:collapse;margin-top:18px}
+.sheet th{text-align:left;font-size:9.5px;text-transform:uppercase;color:#64748B;border-bottom:2px solid #0F172A;padding:6px 3px}
+.sheet td{padding:8px 3px;border-bottom:1px solid #E2E8F0;vertical-align:top}.sheet .r{text-align:right;white-space:nowrap}
+.sheet .tt{margin-left:auto;width:min(260px,60%);margin-top:12px}.sheet .tt div{display:flex;justify-content:space-between;padding:3px 0}
+.sheet .gr{font-size:15px;font-weight:700;border-top:2px solid #0F172A;margin-top:4px;padding-top:6px!important}
+.sheet .nt{margin-top:22px}.sheet .wm{margin-top:30px;text-align:center;color:#94A3B8;font-size:9.5px}
+.paper .sheet{font-size:8px}.paper .sheet h2{font-size:17px}.paper .sheet .lg{max-height:40px}.paper .sheet .k,.paper .sheet th,.paper .sheet .wm{font-size:6.5px}.paper .sheet .gr{font-size:10px}.paper .sheet td{padding:5px 2px}
+@media print{@page{size:A4;margin:16mm}body{background:#fff}.top,main,#modal{display:none!important}#print{display:block}}
+</style>
+<div id="print"></div>
+
+<!-- in-page dialog (no alert/confirm) -->
+<style>
+#modal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:grid;place-items:center;padding:20px;z-index:20}
+#modal .card{max-width:420px;width:100%;margin:0}
+</style>
+<div id="modal" class="hide" role="dialog" aria-modal="true"><div class="card"><div id="mBody"></div><div class="row" id="mBtns" style="margin-top:14px"></div></div></div>
+
+<script>
+{
+/* ===== CONFIG: fill these in to sell Pro (see README). Empty = app is 100% free. ===== */
+const CONFIG = {
+  checkoutUrl: '',            // e.g. https://yourstore.lemonsqueezy.com/buy/xxxxxxxx
+  priceText: '€6.99/month',   // shown on the upgrade button
+  licenseApi: 'https://api.lemonsqueezy.com/v1/licenses/activate',
+  freeLimit: 3
+};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nl = s => esc(s).replace(/\n/g, '<br>');
+const num = s => { const n = parseFloat(String(s ?? '').replace(/\s/g,'').replace(',', '.')); return isFinite(n) ? n : 0; };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const DAY = 864e5;
+
+/* ---------- storage ---------- */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('tq.' + k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('tq.' + k, JSON.stringify(v)); return true; } catch { toast('Storage is full or blocked. Download a backup.'); return false; } }
+};
+let docs = store.get('docs', []);
+let biz = Object.assign({ name:'', email:'', phone:'', address:'', taxId:'', currency: guessCurrency(), tax:'0', pay:'', logo:'' }, store.get('biz', {}));
+let counters = store.get('counters', { quote: 0, invoice: 0 });
+let pro = store.get('pro', null);
+const isPro = () => !!(pro && pro.key);
+const saveDocs = () => store.set('docs', docs);
+const saveBiz = () => store.set('biz', biz);
+
+function guessCurrency() {
+  const l = (navigator.language || 'en-US');
+  if (/-(US)$/i.test(l)) return 'USD'; if (/-(GB)$/i.test(l)) return 'GBP'; if (/-(BR)$/i.test(l)) return 'BRL';
+  if (/-(CA)$/i.test(l)) return 'CAD'; if (/-(AU)$/i.test(l)) return 'AUD'; if (/^en$/i.test(l)) return 'USD';
+  return 'EUR';
+}
+const CURS = ['EUR','USD','GBP','BRL','CAD','AUD','CHF','PLN','SEK','NOK','DKK','ZAR','MXN','INR'];
+function money(n) { try { return new Intl.NumberFormat(undefined, { style:'currency', currency: biz.currency }).format(n); } catch { return biz.currency + ' ' + n.toFixed(2); } }
+function fdate(ts) { return new Date(ts).toLocaleDateString(undefined, { year:'numeric', month:'short', day:'numeric' }); }
+function totals(d) {
+  const sub = d.items.reduce((s, i) => s + num(i.qty) * num(i.price), 0);
+  const disc = Math.min(num(d.disc), sub), tax = (sub - disc) * num(d.tax) / 100;
+  return { sub, disc, tax, total: sub - disc + tax };
+}
+
+/* ---------- small UI helpers ---------- */
+function dialog(html, buttons) {
+  $('mBody').innerHTML = html;
+  $('mBtns').innerHTML = '';
+  buttons.forEach(b => { const e = document.createElement('button'); e.className = 'btn ' + (b.cls || ''); e.textContent = b.t; e.onclick = () => { $('modal').classList.add('hide'); b.fn && b.fn(); }; $('mBtns').append(e); });
+  $('modal').classList.remove('hide');
+}
+function toast(msg) { dialog('<p style="margin:0">' + esc(msg) + '</p>', [{ t:'OK' }]); }
+
+/* ---------- navigation ---------- */
+let cur = null, tab = 'quote';
+function show(v) {
+  ['vHome','vEdit','vSet'].forEach(x => $(x).classList.toggle('hide', x !== v));
+  $('back').classList.toggle('hide', v === 'vHome'); $('setBtn').classList.toggle('hide', v !== 'vHome');
+  scrollTo(0, 0);
+}
+function go(hash) { if (location.hash !== hash) location.hash = hash; else route(); }
+function route() {
+  const h = location.hash.slice(1);
+  if (h === 'settings') { renderSettings(); show('vSet'); }
+  else if (h.startsWith('doc-') && docs.find(d => d.id === h.slice(4))) { openDoc(h.slice(4)); show('vEdit'); }
+  else { if (h === 'pro-activated') return activatePrompt(); renderHome(); show('vHome'); }
+}
+$('back').onclick = () => go('#home');
+$('setBtn').onclick = () => go('#settings');
+addEventListener('hashchange', route);
+
+/* ---------- home ---------- */
+function renderHome() {
+  $('setupBanner').classList.toggle('hide', !!biz.name);
+  const inv = docs.filter(d => d.kind === 'invoice');
+  $('sOut').textContent = money(inv.filter(d => d.status !== 'paid').reduce((s, d) => s + totals(d).total, 0));
+  $('sPaid').textContent = money(inv.filter(d => d.status === 'paid').reduce((s, d) => s + totals(d).total, 0));
+  const left = Math.max(0, CONFIG.freeLimit - docs.length);
+  $('limitLine').innerHTML = isPro() || !CONFIG.checkoutUrl ? '' :
+    (left ? `${left} free document${left === 1 ? '' : 's'} left · ` : 'Free limit reached · ') + '<a href="#settings" style="color:var(--or);font-weight:700">Go unlimited</a>';
+  document.querySelectorAll('.tab').forEach(t => { t.setAttribute('aria-selected', t.dataset.k === tab); t.textContent = (t.dataset.k === 'quote' ? 'Quotes' : 'Invoices') + ' (' + docs.filter(d => d.kind === t.dataset.k).length + ')'; });
+  const shown = docs.filter(d => d.kind === tab).sort((a, b) => b.created - a.created);
+  const col = { draft:'var(--mut)', sent:'#2563EB', accepted:'var(--ok)', paid:'var(--ok)' };
+  $('list').innerHTML = shown.length ? shown.map(d => `<div class="card doc" data-id="${esc(d.id)}" role="button" tabindex="0">
+      <b>${esc(d.client.name || 'No client yet')}</b><b class="money">${esc(money(totals(d).total))}</b>
+      <span class="muted">${esc(d.number)} · ${esc(fdate(d.created))}</span><span class="pill" style="color:${col[d.status]}">${esc(d.status)}</span></div>`).join('')
+    : `<div class="empty muted">No ${tab === 'quote' ? 'quotes' : 'invoices'} yet.<br>Tap <b>+ New ${tab}</b> to make your first one.</div>`;
+}
+$('list').onclick = e => { const c = e.target.closest('.doc'); if (c) go('#doc-' + c.dataset.id); };
+$('list').onkeydown = e => { if (e.key === 'Enter') $('list').onclick(e); };
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => { tab = t.dataset.k; renderHome(); });
+$('setupBanner').onclick = () => go('#settings');
+$('setupBanner').onkeydown = e => { if (e.key === 'Enter') go('#settings'); };
+
+function canCreate() {
+  if (isPro() || !CONFIG.checkoutUrl || docs.length < CONFIG.freeLimit) return true;
+  dialog(`<h3 style="margin-top:0">You've used your ${CONFIG.freeLimit} free documents</h3><p>Go Pro for unlimited quotes and invoices, your own branding and one-tap invoicing.</p>`,
+    [{ t:'Not now', cls:'ghost' }, { t:'See Pro', fn: () => go('#settings') }]);
+  return false;
+}
+function createDoc(kind, from) {
+  counters[kind] = (counters[kind] || 0) + 1; store.set('counters', counters);
+  const d = {
+    id: uid(), kind, number: (kind === 'quote' ? 'Q-' : 'INV-') + String(counters[kind]).padStart(4, '0'),
+    client: from ? { ...from.client } : { name:'', phone:'', email:'', address:'' },
+    items: from ? from.items.map(i => ({ ...i, id: uid() })) : [{ id: uid(), desc:'', qty:'1', price:'' }],
+    tax: from ? from.tax : biz.tax, disc: from ? from.disc : '', notes: from ? from.notes : '',
+    created: Date.now(), days: kind === 'invoice' ? 14 : 30, status: 'draft', ref: from ? from.number : ''
+  };
+  docs.push(d); saveDocs(); return d;
+}
+$('newQ').onclick = () => { if (canCreate()) go('#doc-' + createDoc('quote').id); };
+$('newI').onclick = () => { if (canCreate()) go('#doc-' + createDoc('invoice').id); };
+
+/* ---------- editor ---------- */
+const bindings = [['cName','client','name'],['cPhone','client','phone'],['cEmail','client','email'],['cAddr','client','address'],['dDisc',null,'disc'],['dTax',null,'tax'],['dNotes',null,'notes']];
+function openDoc(id) {
+  cur = docs.find(d => d.id === id);
+  bindings.forEach(([el, grp, key]) => $(el).value = grp ? cur[grp][key] : cur[key]);
+  $('dDays').value = cur.days;
+  $('dDaysL').textContent = cur.kind === 'quote' ? 'Valid for (days)' : 'Payment due in (days)';
+  $('flowBtn').textContent = cur.kind === 'quote' ? 'Client accepted → Create invoice' : (cur.status === 'paid' ? 'Mark as unpaid' : 'Mark as paid');
+  renderItems(); refresh();
+}
+let saveT;
+function refresh() {
+  clearTimeout(saveT); saveT = setTimeout(saveDocs, 250);
+  const t = totals(cur);
+  $('sum').innerHTML = `<div><span class="muted">Subtotal</span><span class="money">${esc(money(t.sub))}</span></div>` +
+    (t.disc ? `<div><span class="muted">Discount</span><span class="money">-${esc(money(t.disc))}</span></div>` : '') +
+    (t.tax ? `<div><span class="muted">Tax</span><span class="money">${esc(money(t.tax))}</span></div>` : '') +
+    `<div class="g"><span>Total</span><span class="money">${esc(money(t.total))}</span></div>`;
+  document.querySelectorAll('#items .item').forEach(c => { const it = cur.items.find(i => i.id === c.dataset.id); if (it) c.querySelector('.tot').textContent = money(num(it.qty) * num(it.price)); });
+  $('paper').innerHTML = sheet(cur);
+}
+bindings.forEach(([el, grp, key]) => $(el).addEventListener('input', e => { if (grp) cur[grp][key] = e.target.value; else cur[key] = e.target.value; refresh(); }));
+$('dDays').addEventListener('input', e => { cur.days = parseInt(e.target.value, 10) || 0; refresh(); });
+
+function renderItems() {
+  $('items').innerHTML = cur.items.map((i, n) => `<div class="card item" data-id="${esc(i.id)}">
+    <div class="fld"><label class="lbl" for="d_${esc(i.id)}">Item ${n + 1}</label><textarea class="f" id="d_${esc(i.id)}" data-f="desc" placeholder="e.g. Replace kitchen tap, labour 2h">${esc(i.desc)}</textarea></div>
+    <div class="row"><div class="fld"><label class="lbl" for="q_${esc(i.id)}">Qty</label><input class="f" id="q_${esc(i.id)}" data-f="qty" inputmode="decimal" value="${esc(i.qty)}"></div>
+    <div class="fld" style="flex-grow:2"><label class="lbl" for="p_${esc(i.id)}">Unit price (${esc(biz.currency)})</label><input class="f" id="p_${esc(i.id)}" data-f="price" inputmode="decimal" placeholder="0.00" value="${esc(i.price)}"></div></div>
+    <div style="display:flex;justify-content:space-between;align-items:center"><span class="tot money"></span>${cur.items.length > 1 ? '<button class="rm" data-rm="1">Remove</button>' : ''}</div></div>`).join('');
+}
+$('items').addEventListener('input', e => { const c = e.target.closest('.item'), f = e.target.dataset.f; if (!c || !f) return; cur.items.find(i => i.id === c.dataset.id)[f] = e.target.value; refresh(); });
+$('items').addEventListener('click', e => { if (!e.target.dataset.rm) return; const id = e.target.closest('.item').dataset.id; cur.items = cur.items.filter(i => i.id !== id); renderItems(); refresh(); });
+$('addItem').onclick = () => { cur.items.push({ id: uid(), desc:'', qty:'1', price:'' }); renderItems(); refresh(); $('d_' + cur.items.at(-1).id).focus(); };
+
+$('pdfBtn').onclick = () => {
+  if (!cur.client.name.trim()) { toast('Add the client\'s name first.'); $('cName').focus(); return; }
+  saveDocs();
+  $('print').innerHTML = sheet(cur);
+  const old = document.title; document.title = (cur.kind === 'quote' ? 'Quote ' : 'Invoice ') + cur.number + (cur.client.name ? ' - ' + cur.client.name : '');
+  const done = () => { document.title = old; if (cur.status === 'draft') { cur.status = 'sent'; saveDocs(); } };
+  addEventListener('afterprint', done, { once: true });
+  try { window.print(); } catch { toast('Printing is not available in this browser.'); }
+};
+$('flowBtn').onclick = () => {
+  if (cur.kind === 'invoice') { cur.status = cur.status === 'paid' ? 'sent' : 'paid'; saveDocs(); openDoc(cur.id); return; }
+  if (!canCreate()) return;
+  cur.status = 'accepted'; const inv = createDoc('invoice', cur); go('#doc-' + inv.id);
+};
+$('delBtn').onclick = () => dialog(`<h3 style="margin-top:0">Delete ${esc(cur.number)}?</h3><p class="muted">This cannot be undone.</p>`,
+  [{ t:'Cancel', cls:'ghost' }, { t:'Delete', cls:'dark', fn: () => { docs = docs.filter(d => d.id !== cur.id); saveDocs(); go('#home'); } }]);
+
+function sheet(d) {
+  const t = totals(d), due = d.created + d.days * DAY;
+  const rows = d.items.filter(i => i.desc.trim() || num(i.qty) * num(i.price)).map(i =>
+    `<tr><td>${nl(i.desc)}</td><td class="r">${esc(i.qty)}</td><td class="r">${esc(money(num(i.price)))}</td><td class="r">${esc(money(num(i.qty) * num(i.price)))}</td></tr>`).join('');
+  return `<div class="sheet"><div class="hd"><div>
+      ${biz.logo ? `<img class="lg" src="${esc(biz.logo)}" alt="">` : ''}
+      <div style="font-size:1.35em;font-weight:700">${esc(biz.name || 'Your Business')}</div>
+      <div class="m">${nl(biz.address)}</div><div class="m">${esc([biz.phone, biz.email].filter(Boolean).join(' · '))}</div>
+      ${biz.taxId ? `<div class="m">Tax ID: ${esc(biz.taxId)}</div>` : ''}</div>
+    <div><h2>${d.kind === 'quote' ? 'QUOTE' : 'INVOICE'}</h2><div class="mt"><b>${esc(d.number)}</b><br>${esc(fdate(d.created))}<br>
+      ${d.kind === 'quote' ? 'Valid until ' : 'Due '}${esc(fdate(due))}${d.ref ? '<br>Ref. quote ' + esc(d.ref) : ''}</div></div></div>
+    <div style="margin-top:22px"><div class="k">${d.kind === 'quote' ? 'Prepared for' : 'Bill to'}</div><b>${esc(d.client.name)}</b>
+      <div class="m">${nl(d.client.address)}</div><div class="m">${esc([d.client.phone, d.client.email].filter(Boolean).join(' · '))}</div></div>
+    <table><thead><tr><th>Description</th><th class="r">Qty</th><th class="r">Unit price</th><th class="r">Amount</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="tt"><div><span>Subtotal</span><span>${esc(money(t.sub))}</span></div>
+      ${t.disc ? `<div><span>Discount</span><span>-${esc(money(t.disc))}</span></div>` : ''}
+      ${t.tax ? `<div><span>Tax (${esc(d.tax)}%)</span><span>${esc(money(t.tax))}</span></div>` : ''}
+      <div class="gr"><span>Total</span><span>${esc(money(t.total))}</span></div></div>
+    ${d.notes ? `<div class="nt"><div class="k">Notes</div>${nl(d.notes)}</div>` : ''}
+    ${d.kind === 'invoice' && biz.pay ? `<div class="nt"><div class="k">How to pay</div>${nl(biz.pay)}</div>` : ''}
+    ${isPro() ? '' : `<div class="wm">Created free with TradeQuote · ${esc(location.host || 'tradequote')}</div>`}</div>`;
+}
+
+/* ---------- settings ---------- */
+const bmap = [['bName','name'],['bPhone','phone'],['bEmail','email'],['bAddr','address'],['bTaxId','taxId'],['bTax','tax'],['bPay','pay'],['bCur','currency']];
+$('bCur').innerHTML = CURS.map(c => `<option>${c}</option>`).join('');
+function renderSettings() {
+  bmap.forEach(([el, k]) => $(el).value = biz[k]);
+  $('logoBox').innerHTML = biz.logo ? `<img src="${esc(biz.logo)}" alt="Logo">` : '<span class="muted">Tap to add logo</span>';
+  $('logoRm').classList.toggle('hide', !biz.logo);
+  renderPro();
+}
+bmap.forEach(([el, k]) => $(el).addEventListener('input', e => { biz[k] = el === 'bCur' ? e.target.value : e.target.value; saveBiz(); }));
+$('bCur').addEventListener('change', e => { biz.currency = e.target.value; saveBiz(); });
+$('logoIn').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const img = new Image(), r = new FileReader();
+  r.onload = () => { img.onload = () => { const s = Math.min(1, 400 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+      biz.logo = c.toDataURL('image/jpeg', 0.85); saveBiz(); renderSettings(); }; img.src = r.result; };
+  r.readAsDataURL(f); e.target.value = '';
+};
+$('logoRm').onclick = () => { biz.logo = ''; saveBiz(); renderSettings(); };
+
+function renderPro() {
+  const c = $('proCard');
+  if (isPro()) { c.innerHTML = `<b class="ok">Pro is active on this device.</b><p class="muted" style="margin-bottom:0">License: ${esc(pro.key.slice(0, 8))}…</p>`; return; }
+  if (!CONFIG.checkoutUrl) { c.innerHTML = '<b>Everything is free right now.</b><p class="muted" style="margin-bottom:0">Unlimited quotes and invoices.</p>'; return; }
+  c.innerHTML = `<p style="margin-top:0"><b>Unlimited documents, no TradeQuote footer, one-tap invoicing.</b></p>
+    <a class="btn wide" href="${esc(CONFIG.checkoutUrl)}" target="_blank" rel="noopener">Get Pro · ${esc(CONFIG.priceText)}</a>
+    <div class="fld" style="margin:14px 0 8px"><label class="lbl" for="licIn">Already bought? Paste your license key</label><input class="f" id="licIn" autocapitalize="off" autocomplete="off"></div>
+    <button class="btn ghost wide" id="licBtn">Activate</button>`;
+  $('licBtn').onclick = () => activate($('licIn').value.trim());
+}
+function activatePrompt() { renderSettings(); show('vSet'); history.replaceState(null, '', '#settings'); toast('Thanks for buying Pro! Check your email for your license key and paste it below.'); }
+async function activate(key) {
+  if (!key) return toast('Paste the license key from your purchase email.');
+  try {
+    const body = new URLSearchParams({ license_key: key, instance_name: 'TradeQuote ' + (navigator.platform || 'device') });
+    const r = await fetch(CONFIG.licenseApi, { method: 'POST', headers: { Accept: 'application/json' }, body });
+    const j = await r.json();
+    if (j.activated || (j.license_key && j.license_key.status === 'active')) { pro = { key, at: Date.now() }; store.set('pro', pro); renderSettings(); renderHome(); toast('Pro activated. Thank you!'); }
+    else toast(j.error || 'That key could not be activated.');
+  } catch { toast('Could not reach the license server. Check your connection and try again.'); }
+}
+
+/* ---------- backup ---------- */
+$('expBtn').onclick = () => {
+  const blob = new Blob([JSON.stringify({ v: 1, docs, biz, counters }, null, 1)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'tradequote-backup-' + new Date().toLocaleDateString('sv') + '.json'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000); $('dataMsg').textContent = 'Backup downloaded.';
+};
+$('impIn').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  f.text().then(t => { const j = JSON.parse(t); if (!Array.isArray(j.docs)) throw 0;
+    dialog(`<p style="margin-top:0">Replace the data on this device with the backup (${j.docs.length} documents)?</p>`, [{ t:'Cancel', cls:'ghost' }, { t:'Restore', fn: () => {
+      docs = j.docs; biz = Object.assign(biz, j.biz || {}); counters = j.counters || counters; saveDocs(); saveBiz(); store.set('counters', counters); renderSettings(); $('dataMsg').textContent = 'Backup restored.'; } }]);
+  }).catch(() => toast('That file is not a TradeQuote backup.'));
+  e.target.value = '';
+};
+
+/* ---------- install (PWA) ---------- */
+let deferred;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('installBtn').hidden = false; });
+$('installBtn').onclick = async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; $('installBtn').hidden = true; };
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !standalone) $('iosHint').classList.remove('hide');
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+
+route();
+}
+</script>
+</body>
+</html>
