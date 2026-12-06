@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://tradequote-app.github.io/sitemap.xml
